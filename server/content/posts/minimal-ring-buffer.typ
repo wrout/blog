@@ -2,7 +2,7 @@
   title: "a minimal ring buffer",
   description: "one ring to rule them all",
   keywords: ("plt", "logic"),
-  published: "2026-11-06",
+  published: "2026-12-04",
   updated: none,
 )) <meta>
 #show math.equation.where(block: true): it => html.elem("div", attrs: (class: "equation"), it)
