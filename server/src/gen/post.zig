@@ -18,7 +18,11 @@ pub const Post = struct {
     pub fn init(gpa: std.mem.Allocator, source: []const u8, document: typst.Document, metadata: std.json.Parsed(Metadata)) !Post {
         const owned = try gpa.dupe(u8, source);
         errdefer gpa.free(owned);
-        const stem = try stemOf(gpa, owned);
+        const stem = blk: {
+            const name = std.fs.path.stem(owned);
+            const parent = std.fs.path.dirname(owned) orelse break :blk try gpa.dupe(u8, name);
+            break :blk try std.fs.path.join(gpa, &.{ parent, name });
+        };
         return .{
             .source = owned,
             .stem = stem,
@@ -38,12 +42,6 @@ pub const Post = struct {
         return std.mem.lessThan(u8, a.source, b.source);
     }
 };
-
-fn stemOf(gpa: std.mem.Allocator, source: []const u8) ![]const u8 {
-    const name = std.fs.path.stem(source);
-    const parent = std.fs.path.dirname(source) orelse return gpa.dupe(u8, name);
-    return std.fs.path.join(gpa, &.{ parent, name });
-}
 
 pub const Posts = struct {
     items: []const Post,
