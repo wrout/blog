@@ -78,7 +78,7 @@ pub fn readPosts(gpa: std.mem.Allocator, io: std.Io, posts: std.Io.Dir, compiler
         if (entry.kind != .file or !std.mem.eql(u8, std.fs.path.extension(entry.basename), ".typ")) {
             continue;
         }
-        const post = readPost(gpa, io, posts, compiler, entry.path) catch |err| {
+        const post = readPost(gpa, io, compiler, entry.path) catch |err| {
             std.debug.panic("posts/{s}: {t}", .{ entry.path, err });
         };
         errdefer post.deinit(gpa);
@@ -89,12 +89,11 @@ pub fn readPosts(gpa: std.mem.Allocator, io: std.Io, posts: std.Io.Dir, compiler
     return Posts.init(owned);
 }
 
-fn readPost(gpa: std.mem.Allocator, io: std.Io, posts: std.Io.Dir, compiler: typst.Compiler, source: []const u8) !Post {
-    const path = try posts.realPathFileAlloc(io, source, gpa);
-    defer gpa.free(path);
-    const document = try compiler.compile(gpa, io, path);
+// scoped relative to posts/ directory
+fn readPost(gpa: std.mem.Allocator, io: std.Io, compiler: typst.Compiler, source: []const u8) !Post {
+    const document = try compiler.compile(gpa, io, source);
     errdefer document.deinit(gpa);
-    const meta = try compiler.metadata(gpa, io, path);
+    const meta = try compiler.metadata(gpa, io, source);
     defer meta.deinit();
     const metadata = try meta.decode(gpa, Metadata);
     errdefer metadata.deinit();

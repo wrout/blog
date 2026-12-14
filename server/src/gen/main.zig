@@ -8,21 +8,19 @@ const context = @import("context.zig");
 const gzip = @import("gzip.zig");
 
 const Input = struct {
-    content: std.Io.Dir,
     templates: std.Io.Dir,
     posts: std.Io.Dir,
     static: std.Io.Dir,
 
     pub fn init(io: std.Io, dir: std.Io.Dir, path: []const u8) !Input {
         var content = try dir.openDir(io, path, .{});
-        errdefer content.close(io);
+        defer content.close(io);
         var templates = try content.openDir(io, "templates", .{});
         errdefer templates.close(io);
         var posts = try content.openDir(io, "posts", .{ .iterate = true });
         errdefer posts.close(io);
         const static_dir = try content.openDir(io, "static", .{ .iterate = true });
         return .{
-            .content = content,
             .templates = templates,
             .posts = posts,
             .static = static_dir,
@@ -30,7 +28,6 @@ const Input = struct {
     }
 
     pub fn deinit(input: *Input, io: std.Io) void {
-        input.content.close(io);
         input.templates.close(io);
         input.posts.close(io);
         input.static.close(io);
@@ -200,7 +197,7 @@ pub fn main(init: std.process.Init) !void {
 
     const tools = try Tools.init(gpa, io, cwd, args.typst, args.packages, args.minijinja);
     defer tools.deinit(gpa);
-    const compiler = tools.typst.compiler(input.content);
+    const compiler = tools.typst.compiler(input.posts);
     const renderer = tools.minijinja.renderer(input.templates, output.contexts);
 
     const posts = try post.readPosts(gpa, io, input.posts, compiler);
