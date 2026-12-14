@@ -59,33 +59,33 @@ pub const Posts = struct {
         }
         gpa.free(posts.items);
     }
-};
 
-pub fn readPosts(gpa: std.mem.Allocator, io: std.Io, posts: std.Io.Dir, compiler: typst.Compiler) !Posts {
-    var walker = try posts.walk(gpa);
-    // defer walker.deinit(io);
-    defer walker.deinit();
-    var items: std.ArrayList(Post) = .empty;
-    errdefer {
-        for (items.items) |post| {
-            post.deinit(gpa);
+    pub fn readFromDisk(gpa: std.mem.Allocator, io: std.Io, posts: std.Io.Dir, compiler: typst.Compiler) !Posts {
+        var walker = try posts.walk(gpa);
+        // defer walker.deinit(io);
+        defer walker.deinit();
+        var items: std.ArrayList(Post) = .empty;
+        errdefer {
+            for (items.items) |post| {
+                post.deinit(gpa);
+            }
+            items.deinit(gpa);
         }
-        items.deinit(gpa);
-    }
-    while (try walker.next(io)) |entry| {
-        if (entry.kind != .file or !std.mem.eql(u8, std.fs.path.extension(entry.basename), ".typ")) {
-            continue;
+        while (try walker.next(io)) |entry| {
+            if (entry.kind != .file or !std.mem.eql(u8, std.fs.path.extension(entry.basename), ".typ")) {
+                continue;
+            }
+            const post = readPost(gpa, io, compiler, entry.path) catch |err| {
+                std.debug.panic("posts/{s}: {t}", .{ entry.path, err });
+            };
+            errdefer post.deinit(gpa);
+            try items.append(gpa, post);
         }
-        const post = readPost(gpa, io, compiler, entry.path) catch |err| {
-            std.debug.panic("posts/{s}: {t}", .{ entry.path, err });
-        };
-        errdefer post.deinit(gpa);
-        try items.append(gpa, post);
+        // posts takes ownership
+        const owned = try items.toOwnedSlice(gpa);
+        return Posts.init(owned);
     }
-    // posts takes ownership
-    const owned = try items.toOwnedSlice(gpa);
-    return Posts.init(owned);
-}
+};
 
 // scoped relative to posts/ directory
 fn readPost(gpa: std.mem.Allocator, io: std.Io, compiler: typst.Compiler, source: []const u8) !Post {

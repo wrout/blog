@@ -200,9 +200,9 @@ pub fn main(init: std.process.Init) !void {
     const compiler = tools.typst.compiler(input.posts);
     const renderer = tools.minijinja.renderer(input.templates, output.contexts);
 
-    const posts = try post.readPosts(gpa, io, input.posts, compiler);
+    const posts = try post.Posts.readFromDisk(gpa, io, input.posts, compiler);
     defer posts.deinit(gpa);
-    const files = try static.readStatic(gpa, io, input.static);
+    const files = try static.Static.readFromDisk(gpa, io, input.static);
     defer files.deinit(gpa);
     const site = try context.Site.init(gpa, posts, files);
     defer site.deinit(gpa);

@@ -52,30 +52,30 @@ pub const Static = struct {
             });
         }
     }
-};
 
-pub fn readStatic(gpa: std.mem.Allocator, io: std.Io, dir: std.Io.Dir) !Static {
-    var walker = try dir.walk(gpa);
-    // defer walker.deinit(io);
-    defer walker.deinit();
-    var files: std.ArrayList(File) = .empty;
-    errdefer {
-        for (files.items) |file| {
-            file.deinit(gpa);
+    pub fn readFromDisk(gpa: std.mem.Allocator, io: std.Io, dir: std.Io.Dir) !Static {
+        var walker = try dir.walk(gpa);
+        // defer walker.deinit(io);
+        defer walker.deinit();
+        var files: std.ArrayList(File) = .empty;
+        errdefer {
+            for (files.items) |file| {
+                file.deinit(gpa);
+            }
+            files.deinit(gpa);
         }
-        files.deinit(gpa);
-    }
-    while (try walker.next(io)) |entry| {
-        if (entry.kind != .file) {
-            continue;
+        while (try walker.next(io)) |entry| {
+            if (entry.kind != .file) {
+                continue;
+            }
+            const file = try readFile(gpa, io, dir, entry.path);
+            errdefer file.deinit(gpa);
+            try files.append(gpa, file);
         }
-        const file = try readFile(gpa, io, dir, entry.path);
-        errdefer file.deinit(gpa);
-        try files.append(gpa, file);
+        const owned = try files.toOwnedSlice(gpa);
+        return Static.init(owned);
     }
-    const owned = try files.toOwnedSlice(gpa);
-    return Static.init(owned);
-}
+};
 
 fn readFile(gpa: std.mem.Allocator, io: std.Io, dir: std.Io.Dir, path: []const u8) !File {
     const bytes = try dir.readFileAlloc(io, path, gpa, .unlimited);
