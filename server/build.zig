@@ -18,21 +18,21 @@ const minijinja_tool: Tool = .{
     .exe = "minijinja-cli",
 };
 
-fn toolPath(b: *std.Build, tool: Tool) ?std.Build.LazyPath {
+fn toolPath(b: *std.Build, tool: Tool) std.Build.LazyPath {
     const name = switch (b.graph.host.result.cpu.arch) {
         .x86_64 => tool.x86_64,
         .aarch64 => tool.aarch64,
         else => @panic("no vendored tools for host"),
     };
-    const dep = b.lazyDependency(name, .{}) orelse return null;
+    const dep = b.lazyDependency(name, .{}) orelse @panic("no vendored tool for host");
     return dep.path(tool.exe);
 }
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const typst = toolPath(b, typst_tool) orelse return;
-    const minijinja = toolPath(b, minijinja_tool) orelse return;
+    const typst = toolPath(b, typst_tool);
+    const minijinja = toolPath(b, minijinja_tool);
 
     const curryst = b.dependency("curryst", .{});
     const packages = b.addWriteFiles();
