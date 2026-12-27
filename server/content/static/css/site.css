@@ -89,6 +89,11 @@ a:is(:hover, :focus-visible) {
 }
 
 .sidebar {
+  color-scheme: dark;
+  --ink: #f3ead3;
+  --muted: #8a9f78;
+  --accent: #f77f5c;
+  --grain: 0.08;
   position: relative;
   display: none;
   flex-direction: column;
@@ -98,23 +103,51 @@ a:is(:hover, :focus-visible) {
 }
 
 .sidebar header {
-  padding: 1.5rem 1.25rem;
-  border-bottom: var(--rule);
+  aspect-ratio: 887 / 420;
+  padding: 1rem 1.25rem;
+  line-height: 1.3;
 }
 
 .tree {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 1.25rem 1.25rem 1.5rem;
+  padding: 1.25rem 0.5rem 1.5rem;
+  background: #1d2721;
+}
+
+.tree :is(a, .dir) {
+  display: block;
+  padding: 0.2rem 0.75rem;
+}
+
+.tree > ul > li + li {
+  margin-top: 0.25rem;
 }
 
 .tree ul ul {
   padding-left: 1.25rem;
 }
 
-.tree li {
-  padding-block: 0.15rem;
+.tree ul ul > li {
+  position: relative;
+  padding-left: 0.75rem;
+  border-left: 1.5px solid var(--muted);
+}
+
+.tree ul ul > li:last-child {
+  border-color: transparent;
+}
+
+.tree ul ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -1.5px;
+  width: 0.75rem;
+  height: 1rem;
+  border: solid var(--muted);
+  border-width: 0 0 1.5px 1.5px;
 }
 
 .tree [aria-current="page"] {
@@ -124,11 +157,20 @@ a:is(:hover, :focus-visible) {
 
 .tree [aria-current="page"]::before {
   content: "> " / "";
-  color: var(--accent);
 }
 
-.tree [aria-current="page"]:is(:hover, :focus-visible)::before {
-  color: var(--panel);
+.tree [aria-current="page"]::after {
+  content: "_" / "";
+}
+
+.tree [aria-current="page"]:not(:hover, :focus-visible) {
+  background: #333d32;
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.tree [aria-current="page"]:not(:hover, :focus-visible)::before,
+.tree [aria-current="page"]:not(:hover, :focus-visible)::after {
+  color: var(--accent);
 }
 
 .sidebar picture {
@@ -137,7 +179,6 @@ a:is(:hover, :focus-visible) {
 
 .juice {
   flex: none;
-  border-top: var(--rule);
 }
 
 .site {
