@@ -1,7 +1,7 @@
 #metadata((
   title: "a minimal ring buffer",
   description: "one ring to rule them all",
-  keywords: ("plt", "logic"),
+  keywords: ("c",),
   published: "2026-12-04",
   updated: none,
 )) <meta>
