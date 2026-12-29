@@ -19,7 +19,7 @@ a collection of objects denoted $"ob"(cal(C))$.
 for $A, B in "ob"(cal(C))$, a collection of morphisms from $A$ to $B$, denoted by $cal(C)(A, B)$. we call this collection a hom-class.
 
 == composition
-for $A, B, C in "ob"(cal(C))$, a family of maps (one per triple) between hom-classes
+for $A, B, C in "ob"(cal(C))$, a map between hom-classes
 $
   cal(C)(A, B) times cal(C)(B, C) arrow.r cal(C)(A, C) \
   (f, g) arrow.r.bar g compose f.
